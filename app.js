@@ -1280,7 +1280,19 @@ const swipeDishMatchRules = {
     none: ["パスタ", "スパゲッティ", "スパゲティ", "うどん", "ラーメン"]
   },
   vegetable_stir_fry: { any: ["野菜炒め"] },
-  tonjiru: { any: ["豚汁"] }
+  tonjiru: { any: ["豚汁"] },
+  chicken_karaage: { any: ["鶏の唐揚げ", "鶏唐揚げ", "から揚げ", "唐揚げ", "からあげ"] },
+  napolitan: { any: ["ナポリタン"] },
+  chinjao_rosu: { any: ["チンジャオロース", "青椒肉絲"] },
+  happosai: { any: ["八宝菜"] },
+  buri_daikon: { allOfAny: [["ぶり", "ブリ", "鰤"], ["大根"]] },
+  dashimaki_tamago: { any: ["だし巻き卵", "だし巻き玉子", "出汁巻き卵", "出汁巻き玉子"] },
+  nigiri_sushi: { any: ["にぎり寿司", "握り寿司", "にぎり鮨", "握り鮨"] },
+  yakiniku: { any: ["焼肉", "焼き肉"] },
+  yaki_gyoza: { any: ["焼き餃子", "焼餃子", "焼きギョーザ"] },
+  taco_rice: { any: ["タコライス"] },
+  cold_pork_shabu: { allOfAny: [["冷しゃぶ", "冷やししゃぶ"], ["豚", "ポーク"]] },
+  chilled_somen: { any: ["冷やしそうめん", "冷しそうめん", "冷製そうめん", "冷たいそうめん"] }
 };
 
 function normalizeSwipeMatchText(value) {

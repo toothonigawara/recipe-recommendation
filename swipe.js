@@ -83,11 +83,13 @@ function scoreSwipeDeck(dishes, pool) {
 }
 
 function meetsSwipeBalanceMinimums(dishes) {
+  const temperatureCounts = countDishesBy(dishes, "temperature");
   return Object.keys(countDishesBy(dishes, "genre")).length >= 4
     && Object.keys(countDishesBy(dishes, "staple")).length >= 4
     && Object.keys(countDishesBy(dishes, "dish_type")).length >= 5
     && Object.keys(countDishesBy(dishes, "taste_level")).length >= 4
-    && Object.keys(countDishesBy(dishes, "temperature")).length >= 2;
+    && Boolean(temperatureCounts["温かい"])
+    && Boolean(temperatureCounts["冷たい"]);
 }
 
 function selectSwipeDishes(dishes, sessionSize = swipeConfig.sessionSize) {
@@ -225,10 +227,11 @@ function inferRecommendationConditions(results) {
   const temperatureStats = buildRateStats(results, "temperature").filter((item) => item.likes > 0);
   const genreStats = buildRateStats(results, "genre").filter((item) => item.likes > 0);
   const dishTypeStats = buildRateStats(results, "dish_type").filter((item) => item.likes > 0);
+  const mappedTemperature = temperatureStats.find((item) => mapTemperature(item.value));
 
   return {
     taste: mapTasteLevel(tasteStats[0]?.value),
-    temperature: mapTemperature(temperatureStats[0]?.value),
+    temperature: mapTemperature(mappedTemperature?.value),
     genres: genreStats.slice(0, 3).map((item) => item.value).filter(Boolean),
     dishTypes: dishTypeStats.slice(0, 3).map((item) => mapDishType(item.value)).filter(Boolean),
     likedDishes: results
