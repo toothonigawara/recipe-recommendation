@@ -604,6 +604,27 @@ button:focus-visible {
   font-weight: 900;
 }
 
+.restart-button {
+  width: min(100%, 360px);
+  margin: 28px auto 0;
+}
+
+.restart-link {
+  display: block;
+  margin: 18px auto 0;
+  padding: 8px 12px;
+  color: var(--muted);
+  background: transparent;
+  border: 0;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+.restart-link:hover {
+  color: var(--ink);
+}
+
+
 .submission-frame {
   width: 0;
   height: 0;

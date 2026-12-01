@@ -42,6 +42,7 @@
     q3Details: document.querySelector("#q3Details"),
     submissionStatus: document.querySelector("#submissionStatus"),
     submitButton: document.querySelector("#submitButton"),
+    restartButtons: document.querySelectorAll(".restart-session-button"),
     submissionFrame: document.querySelector("#submissionFrame")
   };
 
@@ -673,6 +674,19 @@
     saveQuestionnaireDraft();
   });
   elements.questionnaireForm.addEventListener("submit", handleQuestionnaireSubmit);
+
+  elements.restartButtons.forEach((button) => {
+    button.addEventListener("click", () => {
+      const confirmed = window.confirm("現在の回答を消して、最初からやり直しますか？");
+      if (!confirmed) return;
+      try {
+        localStorage.removeItem(STORAGE_KEY);
+        window.location.reload();
+      } catch (error) {
+        showFatal("新しい回答を開始できませんでした。ブラウザの保存設定を確認してください。");
+      }
+    });
+  });
 
   elements.dishImage.addEventListener("error", () => {
     showFatal("料理画像を読み込めませんでした。通信状態を確認してページを再読み込みしてください。");

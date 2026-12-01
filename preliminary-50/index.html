@@ -5,7 +5,7 @@
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <meta name="robots" content="noindex, nofollow">
     <title>料理50件のスワイプ予備調査</title>
-    <link rel="stylesheet" href="styles.css?v=preliminary-50-v1">
+    <link rel="stylesheet" href="styles.css?v=preliminary-50-v2">
   </head>
   <body>
     <header class="study-header">
@@ -91,6 +91,7 @@
           </button>
         </div>
         <p class="swipe-help">カードを左右にスワイプするか、ボタンを押してください。</p>
+        <button class="restart-link restart-session-button" type="button">最初からやり直す</button>
       </section>
 
       <section class="study-screen questionnaire-screen" id="questionnaireScreen" aria-labelledby="questionnaireTitle" hidden>
@@ -131,6 +132,7 @@
 
           <p class="submission-status" id="submissionStatus" role="status" hidden></p>
           <button class="primary-button" id="submitButton" type="submit">回答を送信する</button>
+          <button class="restart-link restart-session-button" type="button">最初からやり直す</button>
         </form>
       </section>
 
@@ -139,6 +141,7 @@
         <p class="eyebrow">送信完了</p>
         <h1 id="completeTitle">ご協力ありがとうございました</h1>
         <p>回答は正常に保存されました。このページを閉じてください。</p>
+        <button class="primary-button restart-button restart-session-button" type="button">新しい回答を始める</button>
       </section>
 
       <section class="study-screen fatal-screen" id="fatalScreen" hidden aria-labelledby="fatalTitle">
@@ -150,6 +153,6 @@
     <iframe class="submission-frame" id="submissionFrame" name="preliminarySubmissionFrame" title="回答送信先" hidden></iframe>
     <script src="../swipe-dishes.js?v=dish-types-20261201"></script>
     <script src="survey-config.js?v=preliminary-50-v1"></script>
-    <script src="survey.js?v=preliminary-50-v1"></script>
+    <script src="survey.js?v=preliminary-50-v2"></script>
   </body>
 </html>
