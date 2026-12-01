@@ -1,52 +1,5 @@
 const ACK_SOURCE = "preliminary-50-save-ack-v1";
 const DEFAULT_SHEET_NAME = "responses";
-const LEGACY_HEADERS = [
-  "session_id",
-  "received_at",
-  "initial_state",
-  "data_version",
-  "third_like_position",
-  "like_count",
-  "cards_json",
-  "q1_decision_basis",
-  "q2_comparisons_json",
-  "q3_change",
-  "q3_details",
-  "payload_json"
-];
-const DEMOGRAPHICS_HEADERS = [
-  "session_id",
-  "received_at",
-  "initial_state",
-  "age",
-  "gender",
-  "data_version",
-  "third_like_position",
-  "like_count",
-  "cards_json",
-  "q1_decision_basis",
-  "q2_comparisons_json",
-  "q3_change",
-  "q3_details",
-  "payload_json"
-];
-const FEEDBACK_HEADERS = [
-  "session_id",
-  "received_at",
-  "initial_state",
-  "age",
-  "gender",
-  "data_version",
-  "third_like_position",
-  "like_count",
-  "cards_json",
-  "q1_decision_basis",
-  "q2_comparisons_json",
-  "q3_change",
-  "q3_details",
-  "q4_additional_feedback",
-  "payload_json"
-];
 const HEADERS = [
   "session_id",
   "received_at",
@@ -178,30 +131,35 @@ function upsertResponse_(payload) {
     const cards = payload.cards;
     const q2 = payload.questionnaire.q2Comparisons || [];
     const q3 = payload.questionnaire.q3DirectionChange || {};
-    const row = [
-      sessionId,
-      new Date(),
-      payload.session.initialState,
-      payload.session.age,
-      payload.session.gender,
-      payload.session.hungerLevel,
-      payload.session.dataVersion,
-      payload.reference.thirdLikePosition === null ? "" : payload.reference.thirdLikePosition,
-      cards.filter(function (card) { return card.action === "like"; }).length,
-      JSON.stringify(cards),
-      payload.questionnaire.q1DecisionBasis,
-      JSON.stringify(q2),
-      q3.answer || "",
-      q3.details || "",
-      payload.questionnaire.q4AdditionalFeedback || "",
-      JSON.stringify(payload)
-    ];
-
-    const existingRow = findSessionRow_(sheet, sessionId);
+    const valuesByHeader = {
+      session_id: sessionId,
+      received_at: new Date(),
+      initial_state: payload.session.initialState,
+      age: payload.session.age,
+      gender: payload.session.gender,
+      hunger_level: payload.session.hungerLevel,
+      data_version: payload.session.dataVersion,
+      third_like_position: payload.reference.thirdLikePosition === null ? "" : payload.reference.thirdLikePosition,
+      like_count: cards.filter(function (card) { return card.action === "like"; }).length,
+      cards_json: JSON.stringify(cards),
+      q1_decision_basis: payload.questionnaire.q1DecisionBasis,
+      q2_comparisons_json: JSON.stringify(q2),
+      q3_change: q3.answer || "",
+      q3_details: q3.details || "",
+      q4_additional_feedback: payload.questionnaire.q4AdditionalFeedback || "",
+      payload_json: JSON.stringify(payload)
+    };
+    const currentHeaders = getSheetHeaders_(sheet);
+    const existingRow = findSessionRow_(sheet, sessionId, currentHeaders);
     if (existingRow) {
-      sheet.getRange(existingRow, 1, 1, HEADERS.length).setValues([row]);
+      HEADERS.forEach(function (header) {
+        sheet.getRange(existingRow, currentHeaders.indexOf(header) + 1).setValue(valuesByHeader[header]);
+      });
       return "updated";
     }
+    const row = currentHeaders.map(function (header) {
+      return Object.prototype.hasOwnProperty.call(valuesByHeader, header) ? valuesByHeader[header] : "";
+    });
     sheet.appendRow(row);
     return "created";
   } finally {
@@ -222,34 +180,44 @@ function getResponseSheet_() {
     sheet.appendRow(HEADERS);
     sheet.setFrozenRows(1);
   } else {
-    let currentHeaders = sheet.getRange(1, 1, 1, sheet.getLastColumn()).getValues()[0];
-    if (currentHeaders.join("\n") === LEGACY_HEADERS.join("\n")) {
-      sheet.insertColumnsAfter(3, 2);
-      sheet.getRange(1, 1, 1, DEMOGRAPHICS_HEADERS.length).setValues([DEMOGRAPHICS_HEADERS]);
-      currentHeaders = DEMOGRAPHICS_HEADERS;
+    const currentHeaders = getSheetHeaders_(sheet);
+    if (currentHeaders.indexOf("session_id") === -1) {
+      throw new Error("response sheet must contain a session_id column");
     }
-    if (currentHeaders.join("\n") === DEMOGRAPHICS_HEADERS.join("\n")) {
-      sheet.insertColumnBefore(14);
-      sheet.getRange(1, 1, 1, FEEDBACK_HEADERS.length).setValues([FEEDBACK_HEADERS]);
-      currentHeaders = FEEDBACK_HEADERS;
-    }
-    if (currentHeaders.join("\n") === FEEDBACK_HEADERS.join("\n")) {
-      sheet.insertColumnAfter(5);
-      sheet.getRange(1, 1, 1, HEADERS.length).setValues([HEADERS]);
-      currentHeaders = HEADERS;
-    }
-    if (currentHeaders.join("\n") !== HEADERS.join("\n")) {
-      throw new Error("response sheet headers do not match the expected schema");
+    const missingHeaders = HEADERS.filter(function (header) {
+      return currentHeaders.indexOf(header) === -1;
+    });
+    if (missingHeaders.length) {
+      sheet
+        .getRange(1, sheet.getLastColumn() + 1, 1, missingHeaders.length)
+        .setValues([missingHeaders]);
     }
   }
   return sheet;
 }
 
-function findSessionRow_(sheet, sessionId) {
+function getSheetHeaders_(sheet) {
+  const headers = sheet
+    .getRange(1, 1, 1, sheet.getLastColumn())
+    .getValues()[0]
+    .map(function (header, index) {
+      return String(header || "").trim() || "__blank_column_" + (index + 1);
+    });
+  const namedHeaders = headers.filter(function (header) {
+    return header.indexOf("__blank_column_") !== 0;
+  });
+  if (new Set(namedHeaders).size !== namedHeaders.length) {
+    throw new Error("response sheet contains duplicate headers");
+  }
+  return headers;
+}
+
+function findSessionRow_(sheet, sessionId, headers) {
   const lastRow = sheet.getLastRow();
   if (lastRow < 2) return null;
+  const sessionColumn = headers.indexOf("session_id") + 1;
   const match = sheet
-    .getRange(2, 1, lastRow - 1, 1)
+    .getRange(2, sessionColumn, lastRow - 1, 1)
     .createTextFinder(sessionId)
     .matchEntireCell(true)
     .findNext();
