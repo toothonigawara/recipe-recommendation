@@ -231,30 +231,36 @@
     const candidates = [];
     liked.forEach((likedAnswer) => {
       disliked.forEach((dislikedAnswer) => {
-        const sameGenre = dishesById.get(likedAnswer.dishId)?.genre === dishesById.get(dislikedAnswer.dishId)?.genre;
-        candidates.push({ likedAnswer, dislikedAnswer, sameGenre });
+        const likedDish = dishesById.get(likedAnswer.dishId);
+        const dislikedDish = dishesById.get(dislikedAnswer.dishId);
+        candidates.push({
+          likedAnswer,
+          dislikedAnswer,
+          sameGenre: likedDish?.genre === dislikedDish?.genre,
+          sameTasteLevel: likedDish?.taste_level === dislikedDish?.taste_level
+        });
       });
     });
 
-    const sameGenreCandidates = seededShuffle(
-      candidates.filter((candidate) => candidate.sameGenre),
-      `${state.sessionId}:same-genre`
-    );
-    const otherCandidates = seededShuffle(
-      candidates.filter((candidate) => !candidate.sameGenre),
-      `${state.sessionId}:other-genre`
-    );
     const selected = [];
     const usedDishIds = new Set();
 
-    [...sameGenreCandidates, ...otherCandidates].some((candidate) => {
+    function selectPair(axis, matchingCandidates) {
+      const available = matchingCandidates.find((candidate) => {
+        const likedId = candidate.likedAnswer.dishId;
+        const dislikedId = candidate.dislikedAnswer.dishId;
+        return !usedDishIds.has(likedId) && !usedDishIds.has(dislikedId);
+      });
+      if (!available) return;
+
+      const candidate = available;
       const likedId = candidate.likedAnswer.dishId;
       const dislikedId = candidate.dislikedAnswer.dishId;
-      if (usedDishIds.has(likedId) || usedDishIds.has(dislikedId)) return false;
-      const pairIndex = selected.length + 1;
       selected.push({
-        pairId: `pair-${pairIndex}`,
+        pairId: `pair-${axis}`,
+        comparisonAxis: axis,
         sameGenre: candidate.sameGenre,
+        sameTasteLevel: candidate.sameTasteLevel,
         dishes: [
           {
             dishId: likedId,
@@ -270,8 +276,31 @@
       });
       usedDishIds.add(likedId);
       usedDishIds.add(dislikedId);
-      return selected.length >= 2;
-    });
+    }
+
+    const genreCandidates = [
+      ...seededShuffle(
+        candidates.filter((candidate) => candidate.sameGenre && !candidate.sameTasteLevel),
+        `${state.sessionId}:same-genre-different-taste`
+      ),
+      ...seededShuffle(
+        candidates.filter((candidate) => candidate.sameGenre && candidate.sameTasteLevel),
+        `${state.sessionId}:same-genre-fallback`
+      )
+    ];
+    selectPair("genre", genreCandidates);
+
+    const tasteCandidates = [
+      ...seededShuffle(
+        candidates.filter((candidate) => candidate.sameTasteLevel && !candidate.sameGenre),
+        `${state.sessionId}:same-taste-different-genre`
+      ),
+      ...seededShuffle(
+        candidates.filter((candidate) => candidate.sameTasteLevel && candidate.sameGenre),
+        `${state.sessionId}:same-taste-fallback`
+      )
+    ];
+    selectPair("taste_level", tasteCandidates);
 
     return selected;
   }
@@ -391,11 +420,12 @@
     elements.comparisonSkip.hidden = pairs.length > 0;
     elements.comparisonList.hidden = pairs.length === 0;
 
-    pairs.forEach((pair, index) => {
+    pairs.forEach((pair) => {
       const pairSection = document.createElement("section");
       pairSection.className = "comparison-pair";
       const heading = document.createElement("h3");
-      heading.textContent = `比較 ${index + 1}`;
+      const comparisonNumber = pair.comparisonAxis === "taste_level" ? 2 : 1;
+      heading.textContent = `比較 ${comparisonNumber}`;
       const dishes = document.createElement("div");
       dishes.className = "comparison-dishes";
       pair.dishes.forEach((answer) => dishes.appendChild(createComparisonDish(answer)));
@@ -454,7 +484,9 @@
   function buildResponsePayload() {
     const pairs = (state.comparisonPairs || []).map((pair) => ({
       pairId: pair.pairId,
+      comparisonAxis: pair.comparisonAxis,
       sameGenre: pair.sameGenre,
+      sameTasteLevel: pair.sameTasteLevel,
       dishes: pair.dishes.map((answer) => ({
         dishId: answer.dishId,
         action: answer.action,
