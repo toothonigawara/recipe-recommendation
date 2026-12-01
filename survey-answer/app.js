@@ -24,11 +24,13 @@ const labels = {
     "その他": "その他"
   },
   dishType: {
-    rice: "丼物",
-    bread: "パン系",
-    noodle: "麺系",
-    side: "おかず系",
-    soup: "汁物系"
+    rice: "ご飯もの",
+    noodle: "麺料理",
+    bread: "パン料理",
+    side: "おかず",
+    soup: "汁物・鍋",
+    coldDish: "サラダ・冷菜",
+    other: "その他"
   },
   mainIngredient: {
     meat: "肉",
@@ -654,26 +656,31 @@ function recipeHasAnyTag(recipe, tags) {
 function getDishType(recipe) {
   const text = `${recipe.title || ""} ${recipe.description || ""}`;
   const breadText = text.replace(/フライパン|ワンパン|パン粉/g, "");
-  const hasRice = recipeHasAnyTag(recipe, dishTypeTagGroups.rice);
-  const looksLikeRiceBowl = /丼|どんぶり|丼ぶり|重|リゾット|のっけご飯|乗っけご飯|ご飯に.+(?:のせ|乗せ|かけ)|ごはんに.+(?:のせ|乗せ|かけ)/.test(text);
+  const staple = recipe.featureTags?.staple || "";
+  const dishShape = recipe.featureTags?.dishShape || "";
 
-  if (recipeHasAnyTag(recipe, dishTypeTagGroups.noodle) || /麺|うどん|そば|蕎麦|パスタ|ラーメン|そうめん|素麺|焼きそば|ビーフン|フォー|春雨/.test(text)) {
+  if (staple === "麺" || dishShape === "麺料理" || recipeHasAnyTag(recipe, dishTypeTagGroups.noodle) || /麺|うどん|そば|蕎麦|パスタ|ラーメン|そうめん|素麺|焼きそば|ビーフン|フォー|春雨/.test(text)) {
     return "noodle";
   }
 
-  if (/食パン|パン(?!粉|チ)|トースト|サンド|バーガー|ピザ|ホットドッグ/.test(breadText)) {
+  if (staple === "パン" || dishShape === "パン料理" || /食パン|パン(?!粉|チ)|トースト|サンド|バーガー|ピザ|ホットドッグ/.test(breadText)) {
     return "bread";
   }
 
-  if (/汁|スープ|味噌汁|みそ汁|吸い物|鍋|シチュー|ポタージュ|豚汁|おでん/.test(text)) {
-    return "soup";
-  }
-
-  if (hasRice && looksLikeRiceBowl) {
+  if (staple === "ご飯" || ["丼", "丼以外のご飯もの", "ご飯もの"].includes(dishShape) || recipeHasAnyTag(recipe, dishTypeTagGroups.rice)) {
     return "rice";
   }
 
-  return "side";
+  if (/汁|スープ|味噌汁|みそ汁|吸い物|鍋|チゲ|シチュー|ポタージュ|豚汁|おでん|湯豆腐/.test(text)) {
+    return "soup";
+  }
+
+  if (/サラダ|冷奴|冷やっこ|冷しゃぶ|カプレーゼ|マリネ|カルパッチョ|酢の物|和え物|おひたし|ナムル/.test(text)) {
+    return "coldDish";
+  }
+
+  if (["主菜", "副菜", "煮込み"].includes(dishShape)) return "side";
+  return "other";
 }
 
 function getRecipeTemperature(recipe) {

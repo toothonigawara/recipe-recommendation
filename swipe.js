@@ -215,11 +215,15 @@ function mapTemperature(value) {
 }
 
 function mapDishType(value) {
-  if (value === "丼" || value === "ご飯もの") return "rice";
-  if (value === "パン料理") return "bread";
-  if (value === "麺料理") return "noodle";
-  if (value === "汁物") return "soup";
-  return "side";
+  return {
+    "ご飯もの": "rice",
+    "麺料理": "noodle",
+    "パン料理": "bread",
+    "おかず": "side",
+    "汁物・鍋": "soup",
+    "サラダ・冷菜": "coldDish",
+    "その他": "other"
+  }[value] || "other";
 }
 
 function inferRecommendationConditions(results) {
