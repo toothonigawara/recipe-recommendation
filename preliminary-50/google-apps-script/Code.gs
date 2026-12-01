@@ -30,12 +30,30 @@ const DEMOGRAPHICS_HEADERS = [
   "q3_details",
   "payload_json"
 ];
+const FEEDBACK_HEADERS = [
+  "session_id",
+  "received_at",
+  "initial_state",
+  "age",
+  "gender",
+  "data_version",
+  "third_like_position",
+  "like_count",
+  "cards_json",
+  "q1_decision_basis",
+  "q2_comparisons_json",
+  "q3_change",
+  "q3_details",
+  "q4_additional_feedback",
+  "payload_json"
+];
 const HEADERS = [
   "session_id",
   "received_at",
   "initial_state",
   "age",
   "gender",
+  "hunger_level",
   "data_version",
   "third_like_position",
   "like_count",
@@ -104,6 +122,9 @@ function validatePayload_(payload) {
   if (["male", "female", "other", "prefer_not_to_say"].indexOf(payload.session.gender) === -1) {
     throw new Error("invalid gender");
   }
+  if (!Number.isInteger(payload.session.hungerLevel) || payload.session.hungerLevel < 1 || payload.session.hungerLevel > 5) {
+    throw new Error("invalid hunger level");
+  }
   if (!Array.isArray(payload.cards) || payload.cards.length !== 50) {
     throw new Error("exactly 50 card responses are required");
   }
@@ -163,6 +184,7 @@ function upsertResponse_(payload) {
       payload.session.initialState,
       payload.session.age,
       payload.session.gender,
+      payload.session.hungerLevel,
       payload.session.dataVersion,
       payload.reference.thirdLikePosition === null ? "" : payload.reference.thirdLikePosition,
       cards.filter(function (card) { return card.action === "like"; }).length,
@@ -208,6 +230,11 @@ function getResponseSheet_() {
     }
     if (currentHeaders.join("\n") === DEMOGRAPHICS_HEADERS.join("\n")) {
       sheet.insertColumnBefore(14);
+      sheet.getRange(1, 1, 1, FEEDBACK_HEADERS.length).setValues([FEEDBACK_HEADERS]);
+      currentHeaders = FEEDBACK_HEADERS;
+    }
+    if (currentHeaders.join("\n") === FEEDBACK_HEADERS.join("\n")) {
+      sheet.insertColumnAfter(5);
       sheet.getRange(1, 1, 1, HEADERS.length).setValues([HEADERS]);
       currentHeaders = HEADERS;
     }

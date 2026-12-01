@@ -36,6 +36,7 @@ Apps Scriptを変更した場合は、新しいバージョンとして再デプ
 
 - `cards_json`: 提示順・料理ID・左右回答
 - `age` / `gender`: 開始前に入力した年齢と性別
+- `hunger_level`: 開始前の空腹度（1=まったく空いていない、5=とても空いている）
 - `third_like_position`: 右回答が累計3件になった提示位置。未到達時は空欄
 - `q2_comparisons_json`: 比較1（同じジャンル）・比較2（同じ味の重さ）で実際に表示したペアと理由
 - `q4_additional_feedback`: 最後の任意自由記述

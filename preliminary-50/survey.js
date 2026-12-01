@@ -136,7 +136,7 @@
     }
   }
 
-  function createState(initialState, demographics) {
+  function createState(initialState, demographics, hungerLevel) {
     return {
       schemaVersion: STATE_SCHEMA_VERSION,
       sessionId: createSessionId(),
@@ -146,6 +146,7 @@
       swipeCompletedAt: null,
       initialState,
       demographics,
+      hungerLevel,
       deckOrder: secureShuffle(catalog.map((dish) => dish.id)),
       answers: [],
       thirdLikePosition: null,
@@ -506,6 +507,7 @@
         initialState: state.initialState,
         age: state.demographics.age,
         gender: state.demographics.gender,
+        hungerLevel: state.hungerLevel,
         dataVersion: state.dataVersion
       },
       cards: state.answers.map((answer) => ({ ...answer })),
@@ -666,7 +668,7 @@
     event.preventDefault();
     if (!elements.introForm.reportValidity()) {
       elements.introError.hidden = false;
-      elements.introError.textContent = "年齢・性別・回答区分・同意欄を確認してください。";
+      elements.introError.textContent = "年齢・性別・空腹度・回答区分・同意欄を確認してください。";
       return;
     }
     const formData = new FormData(elements.introForm);
@@ -680,7 +682,8 @@
       age: Number(formData.get("age")),
       gender: formData.get("gender")
     };
-    state = createState(initialState, demographics);
+    const hungerLevel = Number(formData.get("hungerLevel"));
+    state = createState(initialState, demographics, hungerLevel);
     if (!persistState()) return;
     elements.introError.hidden = true;
     renderSwipeCard();
