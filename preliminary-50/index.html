@@ -5,7 +5,7 @@
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <meta name="robots" content="noindex, nofollow">
     <title>料理50件のスワイプ予備調査</title>
-    <link rel="stylesheet" href="styles.css?v=preliminary-50-v3">
+    <link rel="stylesheet" href="styles.css?v=preliminary-50-v4">
   </head>
   <body>
     <header class="study-header">
@@ -20,17 +20,17 @@
       <section class="study-screen intro-screen" id="introScreen" aria-labelledby="introTitle">
         <div class="intro-copy">
           <p class="eyebrow">調査へのご協力のお願い</p>
-          <h1 id="introTitle">今日の夕食について<br>50品を評価する調査です</h1>
+          <h1 id="introTitle">今食べたい気分について<br>50品を評価する調査です</h1>
           <p>
-            表示される料理を1品ずつ見て、今日の夕食に食べたいかを回答してください。
-            回答は卒業研究の分析にのみ使用します。
+            表示される料理を1品ずつ見て、今食べたい気分のものかを回答してください。<br>
+            回答は卒業研究の分析にのみ使用します。<br>
+            調査者：明治大学総合数理学部ネットワークデザイン学科4年 花城圭太
           </p>
         </div>
 
         <div class="study-facts" aria-label="調査の概要">
-          <div><strong>所要時間</strong><span>約5〜8分</span></div>
+          <div><strong>所要時間</strong><span>約5分</span></div>
           <div><strong>回答内容</strong><span>50品の評価と短いアンケート</span></div>
-          <div><strong>氏名・連絡先</strong><span>氏名・メールアドレスは収集しません</span></div>
         </div>
 
         <form class="intro-form" id="introForm">
@@ -58,7 +58,7 @@
           </fieldset>
 
           <fieldset class="question-block initial-state-question">
-            <legend>今、夕食に何を食べたいか、どの程度決まっていますか？</legend>
+            <legend>今食べたい気分のものが、どの程度決まっていますか？</legend>
             <label class="choice-row">
               <input type="radio" name="initialState" value="specific_dish" required>
               <span>食べたい料理が具体的に決まっている</span>
@@ -97,7 +97,7 @@
         <div class="swipe-heading">
           <div>
             <p class="eyebrow">料理を1品ずつ評価してください</p>
-            <h1 id="swipeQuestion">今日の夕食に、この料理があったら食べたいですか？</h1>
+            <h1 id="swipeQuestion">この料理は、今食べたい気分のものですか？</h1>
           </div>
           <div class="progress-count" id="progressCount" aria-live="polite">1 / 50</div>
         </div>
@@ -186,6 +186,6 @@
     <iframe class="submission-frame" id="submissionFrame" name="preliminarySubmissionFrame" title="回答送信先" hidden></iframe>
     <script src="../swipe-dishes.js?v=dish-types-20261201"></script>
     <script src="survey-config.js?v=preliminary-50-v2"></script>
-    <script src="survey.js?v=preliminary-50-v4"></script>
+    <script src="survey.js?v=preliminary-50-v5"></script>
   </body>
 </html>

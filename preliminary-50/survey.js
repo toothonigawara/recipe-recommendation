@@ -127,37 +127,11 @@
     }
   }
 
-  function isValidStoredState(candidate) {
-    if (!candidate || candidate.schemaVersion !== STATE_SCHEMA_VERSION) return false;
-    if (candidate.dataVersion !== config.dataVersion) return false;
-    if (!candidate.sessionId || !Array.isArray(candidate.deckOrder) || candidate.deckOrder.length !== REQUIRED_DISH_COUNT) return false;
-    if (!candidate.demographics || !Number.isInteger(candidate.demographics.age)) return false;
-    if (!["male", "female", "other", "prefer_not_to_say"].includes(candidate.demographics.gender)) return false;
-    if (new Set(candidate.deckOrder).size !== REQUIRED_DISH_COUNT) return false;
-    if (candidate.deckOrder.some((dishId) => !dishesById.has(dishId))) return false;
-    if (!Array.isArray(candidate.answers) || candidate.answers.length > REQUIRED_DISH_COUNT) return false;
-    return candidate.answers.every((answer, index) => (
-      answer.position === index + 1
-      && answer.dishId === candidate.deckOrder[index]
-      && [LIKE, DISLIKE].includes(answer.action)
-    ));
-  }
-
-  function loadStoredState() {
+  function clearStoredStateOnLoad() {
     try {
-      const candidate = JSON.parse(localStorage.getItem(STORAGE_KEY) || "null");
-      if (!isValidStoredState(candidate)) return null;
-      if (candidate.submission?.status === "pending") {
-        candidate.phase = "questionnaire";
-        candidate.submission = {
-          status: "failed",
-          lastAttemptAt: candidate.submission.lastAttemptAt,
-          error: "送信中にページが閉じられました。もう一度送信してください。"
-        };
-      }
-      return candidate;
+      localStorage.removeItem(STORAGE_KEY);
     } catch (error) {
-      return null;
+      // The survey can still start with in-memory state when storage is unavailable.
     }
   }
 
@@ -729,6 +703,7 @@
     return;
   }
 
-  state = loadStoredState();
+  clearStoredStateOnLoad();
+  state = null;
   renderFromState();
 })();
