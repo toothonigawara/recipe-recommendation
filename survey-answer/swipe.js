@@ -71,7 +71,6 @@ function shuffleDishes(dishes) {
 
 const swipeBalanceDimensions = [
   { key: "genre", distributionWeight: 2 },
-  { key: "staple", distributionWeight: 2 },
   { key: "dish_type", distributionWeight: 2 },
   { key: "taste_level", distributionWeight: 4 },
   { key: "temperature", distributionWeight: 4 }
@@ -112,7 +111,6 @@ function scoreSwipeDeck(dishes, pool) {
 function meetsSwipeBalanceMinimums(dishes) {
   const temperatureCounts = countDishesBy(dishes, "temperature");
   return Object.keys(countDishesBy(dishes, "genre")).length >= 4
-    && Object.keys(countDishesBy(dishes, "staple")).length >= 4
     && Object.keys(countDishesBy(dishes, "dish_type")).length >= 5
     && Object.keys(countDishesBy(dishes, "taste_level")).length >= 4
     && Boolean(temperatureCounts["温かい"])
