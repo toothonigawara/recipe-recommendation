@@ -29,6 +29,7 @@ body {
 
 button,
 input,
+select,
 textarea {
   font: inherit;
 }
@@ -203,6 +204,56 @@ fieldset {
   height: 20px;
   margin: 2px 0 0;
   accent-color: var(--green);
+}
+
+.demographics-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 18px;
+}
+
+.field-label > span:first-child {
+  display: block;
+  margin-bottom: 8px;
+  font-size: 0.88rem;
+  font-weight: 800;
+}
+
+.field-label input,
+.field-label select {
+  width: 100%;
+  min-height: 48px;
+  padding: 10px 12px;
+  color: var(--ink);
+  background: white;
+  border: 1px solid var(--line);
+  border-radius: 6px;
+}
+
+.age-input-wrap {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 8px;
+}
+
+.eligibility-notice {
+  margin-top: 24px;
+  padding: 20px;
+  color: #654c0a;
+  background: #fff7dd;
+  border: 1px solid #ead89c;
+  border-radius: 8px;
+}
+
+.eligibility-notice strong {
+  display: block;
+  margin-bottom: 8px;
+}
+
+.eligibility-notice p {
+  margin: 0;
+  line-height: 1.8;
 }
 
 .consent-row {
@@ -658,6 +709,10 @@ button:focus-visible {
   }
 
   .study-facts {
+    grid-template-columns: 1fr;
+  }
+
+  .demographics-grid {
     grid-template-columns: 1fr;
   }
 

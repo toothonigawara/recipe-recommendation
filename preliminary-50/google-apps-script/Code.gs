@@ -1,9 +1,25 @@
 const ACK_SOURCE = "preliminary-50-save-ack-v1";
 const DEFAULT_SHEET_NAME = "responses";
+const LEGACY_HEADERS = [
+  "session_id",
+  "received_at",
+  "initial_state",
+  "data_version",
+  "third_like_position",
+  "like_count",
+  "cards_json",
+  "q1_decision_basis",
+  "q2_comparisons_json",
+  "q3_change",
+  "q3_details",
+  "payload_json"
+];
 const HEADERS = [
   "session_id",
   "received_at",
   "initial_state",
+  "age",
+  "gender",
   "data_version",
   "third_like_position",
   "like_count",
@@ -50,7 +66,7 @@ function doPost(event) {
 }
 
 function validatePayload_(payload) {
-  if (!payload || payload.schemaVersion !== "preliminary-50-response-v1") {
+  if (!payload || payload.schemaVersion !== "preliminary-50-response-v2") {
     throw new Error("unsupported schema version");
   }
   if (!payload.session || !/^[A-Za-z0-9-]{12,160}$/.test(payload.session.sessionId || "")) {
@@ -64,6 +80,12 @@ function validatePayload_(payload) {
   }
   if (["specific_dish", "direction_only", "undecided"].indexOf(payload.session.initialState) === -1) {
     throw new Error("invalid initial state");
+  }
+  if (!Number.isInteger(payload.session.age) || payload.session.age < 10 || payload.session.age > 100) {
+    throw new Error("invalid age");
+  }
+  if (["male", "female", "other", "prefer_not_to_say"].indexOf(payload.session.gender) === -1) {
+    throw new Error("invalid gender");
   }
   if (!Array.isArray(payload.cards) || payload.cards.length !== 50) {
     throw new Error("exactly 50 card responses are required");
@@ -122,6 +144,8 @@ function upsertResponse_(payload) {
       sessionId,
       new Date(),
       payload.session.initialState,
+      payload.session.age,
+      payload.session.gender,
       payload.session.dataVersion,
       payload.reference.thirdLikePosition === null ? "" : payload.reference.thirdLikePosition,
       cards.filter(function (card) { return card.action === "like"; }).length,
@@ -158,7 +182,12 @@ function getResponseSheet_() {
     sheet.appendRow(HEADERS);
     sheet.setFrozenRows(1);
   } else {
-    const currentHeaders = sheet.getRange(1, 1, 1, HEADERS.length).getValues()[0];
+    let currentHeaders = sheet.getRange(1, 1, 1, sheet.getLastColumn()).getValues()[0];
+    if (currentHeaders.join("\n") === LEGACY_HEADERS.join("\n")) {
+      sheet.insertColumnsAfter(3, 2);
+      sheet.getRange(1, 1, 1, HEADERS.length).setValues([HEADERS]);
+      currentHeaders = HEADERS;
+    }
     if (currentHeaders.join("\n") !== HEADERS.join("\n")) {
       throw new Error("response sheet headers do not match the expected schema");
     }

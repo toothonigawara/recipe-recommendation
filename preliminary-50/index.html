@@ -5,7 +5,7 @@
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <meta name="robots" content="noindex, nofollow">
     <title>料理50件のスワイプ予備調査</title>
-    <link rel="stylesheet" href="styles.css?v=preliminary-50-v2">
+    <link rel="stylesheet" href="styles.css?v=preliminary-50-v3">
   </head>
   <body>
     <header class="study-header">
@@ -30,10 +30,33 @@
         <div class="study-facts" aria-label="調査の概要">
           <div><strong>所要時間</strong><span>約5〜8分</span></div>
           <div><strong>回答内容</strong><span>50品の評価と短いアンケート</span></div>
-          <div><strong>個人情報</strong><span>氏名・メールアドレスは収集しません</span></div>
+          <div><strong>氏名・連絡先</strong><span>氏名・メールアドレスは収集しません</span></div>
         </div>
 
         <form class="intro-form" id="introForm">
+          <fieldset class="question-block demographics-question">
+            <legend>年齢と性別を教えてください</legend>
+            <div class="demographics-grid">
+              <label class="field-label" for="ageInput">
+                <span>年齢</span>
+                <span class="age-input-wrap">
+                  <input id="ageInput" name="age" type="number" min="10" max="100" inputmode="numeric" required>
+                  <span>歳</span>
+                </span>
+              </label>
+              <label class="field-label" for="genderInput">
+                <span>性別</span>
+                <select id="genderInput" name="gender" required>
+                  <option value="">選択してください</option>
+                  <option value="male">男性</option>
+                  <option value="female">女性</option>
+                  <option value="other">その他</option>
+                  <option value="prefer_not_to_say">回答しない</option>
+                </select>
+              </label>
+            </div>
+          </fieldset>
+
           <fieldset class="question-block initial-state-question">
             <legend>今、夕食に何を食べたいか、どの程度決まっていますか？</legend>
             <label class="choice-row">
@@ -50,13 +73,23 @@
             </label>
           </fieldset>
 
-          <label class="consent-row">
-            <input type="checkbox" id="consentInput" required>
-            <span>上記の説明を読み、回答データが卒業研究に利用されることに同意します。</span>
-          </label>
+          <section class="eligibility-notice" id="specificDishNotice" aria-live="polite" hidden>
+            <strong>今回は調査対象外です</strong>
+            <p>
+              今回の調査は、食べたい料理がまだ具体的に決まっていない方を対象としています。
+              次に「何を食べたいか分からない」と感じたときに、改めてご協力いただけますと幸いです。
+            </p>
+          </section>
 
-          <p class="form-error" id="introError" role="alert" hidden></p>
-          <button class="primary-button" type="submit">同意して調査を始める</button>
+          <div id="participationControls">
+            <label class="consent-row">
+              <input type="checkbox" id="consentInput" required>
+              <span>上記の説明を読み、回答データが卒業研究に利用されることに同意します。</span>
+            </label>
+
+            <p class="form-error" id="introError" role="alert" hidden></p>
+            <button class="primary-button" type="submit">同意して調査を始める</button>
+          </div>
         </form>
       </section>
 
@@ -153,6 +186,6 @@
     <iframe class="submission-frame" id="submissionFrame" name="preliminarySubmissionFrame" title="回答送信先" hidden></iframe>
     <script src="../swipe-dishes.js?v=dish-types-20261201"></script>
     <script src="survey-config.js?v=preliminary-50-v1"></script>
-    <script src="survey.js?v=preliminary-50-v2"></script>
+    <script src="survey.js?v=preliminary-50-v3"></script>
   </body>
 </html>

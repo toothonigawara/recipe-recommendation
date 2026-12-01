@@ -1,9 +1,9 @@
 (() => {
   "use strict";
 
-  const STORAGE_KEY = "preliminary50SurveySession.v1";
-  const STATE_SCHEMA_VERSION = 1;
-  const RESPONSE_SCHEMA_VERSION = "preliminary-50-response-v1";
+  const STORAGE_KEY = "preliminary50SurveySession.v2";
+  const STATE_SCHEMA_VERSION = 2;
+  const RESPONSE_SCHEMA_VERSION = "preliminary-50-response-v2";
   const ACK_SOURCE = "preliminary-50-save-ack-v1";
   const REQUIRED_DISH_COUNT = 50;
   const LIKE = "like";
@@ -25,6 +25,8 @@
     fatalMessage: document.querySelector("#fatalMessage"),
     introForm: document.querySelector("#introForm"),
     introError: document.querySelector("#introError"),
+    specificDishNotice: document.querySelector("#specificDishNotice"),
+    participationControls: document.querySelector("#participationControls"),
     progressCount: document.querySelector("#progressCount"),
     progressBar: document.querySelector("#progressBar"),
     dishCard: document.querySelector("#dishCard"),
@@ -129,6 +131,8 @@
     if (!candidate || candidate.schemaVersion !== STATE_SCHEMA_VERSION) return false;
     if (candidate.dataVersion !== config.dataVersion) return false;
     if (!candidate.sessionId || !Array.isArray(candidate.deckOrder) || candidate.deckOrder.length !== REQUIRED_DISH_COUNT) return false;
+    if (!candidate.demographics || !Number.isInteger(candidate.demographics.age)) return false;
+    if (!["male", "female", "other", "prefer_not_to_say"].includes(candidate.demographics.gender)) return false;
     if (new Set(candidate.deckOrder).size !== REQUIRED_DISH_COUNT) return false;
     if (candidate.deckOrder.some((dishId) => !dishesById.has(dishId))) return false;
     if (!Array.isArray(candidate.answers) || candidate.answers.length > REQUIRED_DISH_COUNT) return false;
@@ -157,7 +161,7 @@
     }
   }
 
-  function createState(initialState) {
+  function createState(initialState, demographics) {
     return {
       schemaVersion: STATE_SCHEMA_VERSION,
       sessionId: createSessionId(),
@@ -166,6 +170,7 @@
       startedAt: nowIso(),
       swipeCompletedAt: null,
       initialState,
+      demographics,
       deckOrder: secureShuffle(catalog.map((dish) => dish.id)),
       answers: [],
       thirdLikePosition: null,
@@ -489,6 +494,8 @@
         swipeCompletedAt: state.swipeCompletedAt,
         submittedAt: nowIso(),
         initialState: state.initialState,
+        age: state.demographics.age,
+        gender: state.demographics.gender,
         dataVersion: state.dataVersion
       },
       cards: state.answers.map((answer) => ({ ...answer })),
@@ -646,15 +653,33 @@
     event.preventDefault();
     if (!elements.introForm.reportValidity()) {
       elements.introError.hidden = false;
-      elements.introError.textContent = "回答区分と同意欄を確認してください。";
+      elements.introError.textContent = "年齢・性別・回答区分・同意欄を確認してください。";
       return;
     }
-    const initialState = new FormData(elements.introForm).get("initialState");
-    state = createState(initialState);
+    const formData = new FormData(elements.introForm);
+    const initialState = formData.get("initialState");
+    if (initialState === "specific_dish") {
+      elements.specificDishNotice.hidden = false;
+      elements.participationControls.hidden = true;
+      return;
+    }
+    const demographics = {
+      age: Number(formData.get("age")),
+      gender: formData.get("gender")
+    };
+    state = createState(initialState, demographics);
     if (!persistState()) return;
     elements.introError.hidden = true;
     renderSwipeCard();
     showScreen("swipe");
+  });
+
+  elements.introForm.addEventListener("change", (event) => {
+    if (event.target.name !== "initialState") return;
+    const isSpecificDish = event.target.value === "specific_dish";
+    elements.specificDishNotice.hidden = !isSpecificDish;
+    elements.participationControls.hidden = isSpecificDish;
+    elements.introError.hidden = true;
   });
 
   elements.dislikeButton.addEventListener("click", () => commitAnswer(DISLIKE, -1));
