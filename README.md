@@ -178,6 +178,16 @@ python3 scripts/curate_recipe_ingredients.py
 
 現在の味スコアは `0.5×材料 + 0.4×油感 + 0.1×投稿者` で計算します。
 
+## 料理50件のスワイプ予備調査
+
+既存の推薦サイトとは別に、全50件を評価する予備調査ページを `preliminary-50/` に用意しています。
+
+```bash
+python3 -m http.server 8000
+```
+
+起動後、`http://localhost:8000/preliminary-50/` を開きます。回答回収先の設定と保存形式は `preliminary-50/README.md` を参照してください。
+
 ## 1人前換算
 
 分量付きデータに拡張する場合は、材料量を1人前あたりに統一してから材料スコアを計算します。
