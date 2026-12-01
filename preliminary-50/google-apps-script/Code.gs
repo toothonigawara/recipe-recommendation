@@ -211,7 +211,7 @@ function acknowledgementPage_(message, targetOrigin) {
   const safeOrigin = safeJson_(targetOrigin);
   return HtmlService.createHtmlOutput(
     "<!doctype html><meta charset=\"utf-8\"><script>" +
-    "window.parent.postMessage(" + safeMessage + "," + safeOrigin + ");" +
+    "window.top.postMessage(" + safeMessage + "," + safeOrigin + ");" +
     "</script>"
   ).setXFrameOptionsMode(HtmlService.XFrameOptionsMode.ALLOWALL);
 }

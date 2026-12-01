@@ -558,7 +558,9 @@
       }, Number(config.submissionTimeoutMs) || 20000);
 
       function handleMessage(event) {
-        if (settled || event.source !== elements.submissionFrame.contentWindow) return;
+        const isGoogleResponse = event.origin === "https://script.google.com"
+          || /^https:\/\/[a-z0-9-]+-script\.googleusercontent\.com$/.test(event.origin);
+        if (settled || !isGoogleResponse) return;
         const message = typeof event.data === "string" ? parseMessage(event.data) : event.data;
         if (!message || message.source !== ACK_SOURCE || message.sessionId !== state.sessionId) return;
         settled = true;
