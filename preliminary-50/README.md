@@ -38,6 +38,7 @@ Apps Scriptを変更した場合は、新しいバージョンとして再デプ
 - `age` / `gender`: 開始前に入力した年齢と性別
 - `third_like_position`: 右回答が累計3件になった提示位置。未到達時は空欄
 - `q2_comparisons_json`: 実際に表示した比較ペアと理由
+- `q4_additional_feedback`: 最後の任意自由記述
 - `payload_json`: 送信データ全体
 
 研究者は非公開スプレッドシートの「ファイル」→「ダウンロード」からCSVを取得できます。完全な階層構造は`payload_json`をJSONとして利用してください。

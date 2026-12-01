@@ -14,6 +14,22 @@ const LEGACY_HEADERS = [
   "q3_details",
   "payload_json"
 ];
+const DEMOGRAPHICS_HEADERS = [
+  "session_id",
+  "received_at",
+  "initial_state",
+  "age",
+  "gender",
+  "data_version",
+  "third_like_position",
+  "like_count",
+  "cards_json",
+  "q1_decision_basis",
+  "q2_comparisons_json",
+  "q3_change",
+  "q3_details",
+  "payload_json"
+];
 const HEADERS = [
   "session_id",
   "received_at",
@@ -28,6 +44,7 @@ const HEADERS = [
   "q2_comparisons_json",
   "q3_change",
   "q3_details",
+  "q4_additional_feedback",
   "payload_json"
 ];
 
@@ -154,6 +171,7 @@ function upsertResponse_(payload) {
       JSON.stringify(q2),
       q3.answer || "",
       q3.details || "",
+      payload.questionnaire.q4AdditionalFeedback || "",
       JSON.stringify(payload)
     ];
 
@@ -185,6 +203,11 @@ function getResponseSheet_() {
     let currentHeaders = sheet.getRange(1, 1, 1, sheet.getLastColumn()).getValues()[0];
     if (currentHeaders.join("\n") === LEGACY_HEADERS.join("\n")) {
       sheet.insertColumnsAfter(3, 2);
+      sheet.getRange(1, 1, 1, DEMOGRAPHICS_HEADERS.length).setValues([DEMOGRAPHICS_HEADERS]);
+      currentHeaders = DEMOGRAPHICS_HEADERS;
+    }
+    if (currentHeaders.join("\n") === DEMOGRAPHICS_HEADERS.join("\n")) {
+      sheet.insertColumnBefore(14);
       sheet.getRange(1, 1, 1, HEADERS.length).setValues([HEADERS]);
       currentHeaders = HEADERS;
     }

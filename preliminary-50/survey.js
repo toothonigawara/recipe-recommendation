@@ -42,6 +42,7 @@
     comparisonSkip: document.querySelector("#comparisonSkip"),
     q3DetailsWrap: document.querySelector("#q3DetailsWrap"),
     q3Details: document.querySelector("#q3Details"),
+    q4AdditionalFeedback: document.querySelector("#q4AdditionalFeedback"),
     submissionStatus: document.querySelector("#submissionStatus"),
     submitButton: document.querySelector("#submitButton"),
     restartButtons: document.querySelectorAll(".restart-session-button"),
@@ -153,7 +154,8 @@
         q1DecisionBasis: "",
         q2Reasons: {},
         q3Change: "",
-        q3Details: ""
+        q3Details: "",
+        q4AdditionalFeedback: ""
       },
       submission: {
         status: "not_submitted",
@@ -427,6 +429,7 @@
     if (q3Choice) q3Choice.checked = true;
     elements.q3Details.value = state.questionnaire.q3Details || "";
     elements.q3DetailsWrap.hidden = state.questionnaire.q3Change !== "changed";
+    elements.q4AdditionalFeedback.value = state.questionnaire.q4AdditionalFeedback || "";
     renderComparisonPairs();
 
     if (state.submission?.status === "failed") {
@@ -444,6 +447,7 @@
     const q3Choice = elements.questionnaireForm.querySelector('input[name="q3Change"]:checked');
     state.questionnaire.q3Change = q3Choice?.value || "";
     state.questionnaire.q3Details = elements.q3Details.value;
+    state.questionnaire.q4AdditionalFeedback = elements.q4AdditionalFeedback.value;
     persistState();
   }
 
@@ -482,7 +486,8 @@
         q3DirectionChange: {
           answer: state.questionnaire.q3Change,
           details: state.questionnaire.q3Details.trim()
-        }
+        },
+        q4AdditionalFeedback: state.questionnaire.q4AdditionalFeedback.trim()
       }
     };
   }
