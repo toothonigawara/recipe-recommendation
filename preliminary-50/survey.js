@@ -350,9 +350,10 @@
   function renderDragPosition(deltaX) {
     const bounded = Math.max(-220, Math.min(220, deltaX));
     const strength = Math.min(1, Math.abs(bounded) / 100);
+    const labelOpacity = Math.min(1, strength * 1.6);
     elements.dishCard.style.transform = `translate3d(${bounded}px, 0, 0) rotate(${bounded / 24}deg)`;
-    elements.dragAnswerNo.style.opacity = bounded < 0 ? String(strength) : "0";
-    elements.dragAnswerYes.style.opacity = bounded > 0 ? String(strength) : "0";
+    elements.dragAnswerNo.style.opacity = bounded < 0 ? String(labelOpacity) : "0";
+    elements.dragAnswerYes.style.opacity = bounded > 0 ? String(labelOpacity) : "0";
   }
 
   function handlePointerDown(event) {

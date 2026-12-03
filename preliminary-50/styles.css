@@ -344,6 +344,7 @@ fieldset {
 }
 
 .swipe-card-stage {
+  position: relative;
   display: grid;
   min-height: 500px;
   place-items: center;
@@ -352,6 +353,7 @@ fieldset {
 
 .dish-card {
   position: relative;
+  z-index: 1;
   width: min(100%, 430px);
   overflow: hidden;
   touch-action: pan-y;
@@ -397,28 +399,33 @@ fieldset {
 
 .drag-answer {
   position: absolute;
-  z-index: 2;
-  top: 18px;
-  padding: 8px 10px;
-  background: white;
-  border: 3px solid currentColor;
-  border-radius: 6px;
-  font-size: 0.86rem;
+  z-index: 3;
+  top: 26px;
+  max-width: 180px;
+  padding: 10px 13px;
+  border: 3px solid;
+  border-radius: 7px;
+  box-shadow: 0 5px 14px rgba(29, 40, 33, 0.24);
+  font-size: 0.9rem;
   font-weight: 900;
+  line-height: 1.35;
+  text-align: center;
   opacity: 0;
   pointer-events: none;
 }
 
 .drag-answer-no {
-  left: 16px;
-  color: var(--red);
-  transform: rotate(-4deg);
+  right: max(14px, calc(50% - 205px));
+  color: #812e29;
+  background: #ffd9d4;
+  border-color: #b33f37;
 }
 
 .drag-answer-yes {
-  right: 16px;
-  color: var(--green);
-  transform: rotate(4deg);
+  left: max(14px, calc(50% - 205px));
+  color: #12552f;
+  background: #d5f1df;
+  border-color: #247849;
 }
 
 .answer-actions {
@@ -749,6 +756,13 @@ button:focus-visible {
 
   .swipe-card-stage {
     min-height: 0;
+  }
+
+  .drag-answer {
+    top: 14px;
+    max-width: 150px;
+    padding: 9px 10px;
+    font-size: 0.78rem;
   }
 
   .dish-card {
