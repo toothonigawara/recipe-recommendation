@@ -3,10 +3,10 @@ const DEFAULT_SHEET_NAME = "responses";
 const HEADERS = [
   "session_id",
   "received_at",
-  "initial_state",
   "age",
   "gender",
   "hunger_level",
+  "initial_state",
   "data_version",
   "third_like_position",
   "like_count",
@@ -179,6 +179,11 @@ function getResponseSheet_() {
   if (sheet.getLastRow() === 0) {
     sheet.appendRow(HEADERS);
     sheet.setFrozenRows(1);
+  } else if (sheet.getLastRow() === 1) {
+    const headerWidth = Math.max(sheet.getLastColumn(), HEADERS.length);
+    sheet.getRange(1, 1, 1, headerWidth).clearContent();
+    sheet.getRange(1, 1, 1, HEADERS.length).setValues([HEADERS]);
+    sheet.setFrozenRows(1);
   } else {
     const currentHeaders = getSheetHeaders_(sheet);
     if (currentHeaders.indexOf("session_id") === -1) {
@@ -197,19 +202,18 @@ function getResponseSheet_() {
 }
 
 function getSheetHeaders_(sheet) {
-  const headers = sheet
+  const seenHeaders = {};
+  return sheet
     .getRange(1, 1, 1, sheet.getLastColumn())
     .getValues()[0]
     .map(function (header, index) {
-      return String(header || "").trim() || "__blank_column_" + (index + 1);
+      const normalized = String(header || "").trim() || "__blank_column_" + (index + 1);
+      if (seenHeaders[normalized]) {
+        return "__duplicate_column_" + (index + 1) + "_" + normalized;
+      }
+      seenHeaders[normalized] = true;
+      return normalized;
     });
-  const namedHeaders = headers.filter(function (header) {
-    return header.indexOf("__blank_column_") !== 0;
-  });
-  if (new Set(namedHeaders).size !== namedHeaders.length) {
-    throw new Error("response sheet contains duplicate headers");
-  }
-  return headers;
 }
 
 function findSessionRow_(sheet, sessionId, headers) {

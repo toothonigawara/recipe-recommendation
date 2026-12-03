@@ -421,7 +421,7 @@
     elements.comparisonSkip.hidden = pairs.length > 0;
     elements.comparisonList.hidden = pairs.length === 0;
 
-    pairs.forEach((pair) => {
+    pairs.forEach((pair, index) => {
       const pairSection = document.createElement("section");
       pairSection.className = "comparison-pair";
       const heading = document.createElement("h3");
