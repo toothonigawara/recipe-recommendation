@@ -198,6 +198,8 @@
     elements.dishCard.style.opacity = "1";
     elements.dragAnswerNo.style.opacity = "0";
     elements.dragAnswerYes.style.opacity = "0";
+    elements.dragAnswerNo.style.transform = "rotate(0deg)";
+    elements.dragAnswerYes.style.transform = "rotate(0deg)";
   }
 
   function renderSwipeCard() {
@@ -351,9 +353,12 @@
     const bounded = Math.max(-220, Math.min(220, deltaX));
     const strength = Math.min(1, Math.abs(bounded) / 100);
     const labelOpacity = Math.min(1, strength * 1.6);
-    elements.dishCard.style.transform = `translate3d(${bounded}px, 0, 0) rotate(${bounded / 24}deg)`;
+    const rotation = bounded / 24;
+    elements.dishCard.style.transform = `translate3d(${bounded}px, 0, 0) rotate(${rotation}deg)`;
     elements.dragAnswerNo.style.opacity = bounded < 0 ? String(labelOpacity) : "0";
     elements.dragAnswerYes.style.opacity = bounded > 0 ? String(labelOpacity) : "0";
+    elements.dragAnswerNo.style.transform = `rotate(${rotation}deg)`;
+    elements.dragAnswerYes.style.transform = `rotate(${rotation}deg)`;
   }
 
   function handlePointerDown(event) {
@@ -393,6 +398,8 @@
     elements.dishCard.style.transform = "translate3d(0, 0, 0) rotate(0deg)";
     elements.dragAnswerNo.style.opacity = "0";
     elements.dragAnswerYes.style.opacity = "0";
+    elements.dragAnswerNo.style.transform = "rotate(0deg)";
+    elements.dragAnswerYes.style.transform = "rotate(0deg)";
     window.setTimeout(() => elements.dishCard.classList.remove("is-settling"), 190);
   }
 
