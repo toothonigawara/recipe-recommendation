@@ -412,23 +412,24 @@ fieldset {
   text-align: center;
   opacity: 0;
   pointer-events: none;
-  transform: rotate(0deg);
   transform-origin: center;
-  will-change: opacity, transform;
+  will-change: opacity;
 }
 
 .drag-answer-no {
-  right: max(14px, calc(50% - 205px));
+  right: 16px;
   color: #812e29;
   background: #ffd9d4;
   border-color: #b33f37;
+  transform: rotate(8deg);
 }
 
 .drag-answer-yes {
-  left: max(14px, calc(50% - 205px));
+  left: 16px;
   color: #12552f;
   background: #d5f1df;
   border-color: #247849;
+  transform: rotate(-8deg);
 }
 
 .answer-actions {
